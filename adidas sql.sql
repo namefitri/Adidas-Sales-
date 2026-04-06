@@ -15,21 +15,8 @@ CREATE TABLE adidas_sales_retail (
 );
 
 select * from adidas_sales_retail;
-drop table adidas_sales_retail;
 
-INSERT INTO adidas_sales_retail VALUES
-('Foot Locker',1185732,'2020-01-01','Midwest','Illinois','Chicago','Men''s Street',50.00,1200,600000,300000,50.00,'In-store'),
-('Foot Locker',1185732,'2020-02-01','Midwest','Illinois','Chicago','Men''s Athletic',50.00,1000,500000,150000,30.00,'In-store'),
-('Foot Locker',1185732,'2020-03-01','Midwest','Illinois','Chicago','Women''s Apparel',40.00,1000,400000,140000,35.00,'In-store'),
-('Walmart',1185732,'2020-04-01','Northeast','New York','New York','Women''s Apparel',45.00,850,382500,133875,35.00,'Online'),
-('Walmart',1185732,'2020-05-01','Northeast','New York','New York','Men''s Apparel',60.00,900,540000,162000,30.00,'Online'),
-('Walmart',1185732,'2020-06-01','Southeast','Florida','Miami','Women''s Apparel',50.00,1000,500000,125000,25.00,'Online'),
-('Sport Direct',1185732,'2020-07-01','Southeast','Florida','Miami','Men''s Street',50.00,1250,625000,312500,50.00,'In-store'),
-('Sport Direct',1185732,'2020-08-01','West','California','San Fransisco','Men''s Athletic',50.00,900,450000,135000,30.00,'Outlet'),
-('Kohl ''s',1185732,'2020-01-21','West','California','San Fransisco','Women''s Apparel',40.00,950,380000,133000,35.00,'Outlet'),
-('Kohl ''s',1185732,'2020-01-22','West','California','San Fransisco','Women''s Apparel',45.00,825,371250,129938,35.00,'Outlet');
-
-/*1. PERFORMA SELURUH TOTAL PENJUALAN PERUSAHAAN*/
+/*1. COMPANY'S TOTAL SALES PERFORMANCE*/
 --KPI's Total 
 SELECT 
 	SUM(total_sale)AS total_revenue,
@@ -38,11 +25,9 @@ SELECT
 	AVG(operating_margin) AS average_profit_margin
 FROM adidas_sales_retail;
 
-/*2.Produk apa yang memiliki penjualan tertinggi?
-Tujuan: Mengetahui produk yang paling diminati pelanggan.*/
+/*2.Which products have the highest sales?
+Objective: To determine which products are most in demand by customers.*/
 
---Produk apa yang menghasilkan penjualan tertinggi
---Which product generates the highest sales?
 SELECT 
     product,
 	SUM(units_sold) AS units_sold,
@@ -52,38 +37,33 @@ FROM adidas_sales_retail
 GROUP BY product
 ORDER BY product DESC;
 
-/*3.Wilayah mana yang memberikan kontribusi penjualan terbesar?
-Tujuan: Mengidentifikasi wilayah dengan performa terbaik.*/
---Which region contributes the most to sales?
+/*3.Which region contributes the most to sales?
+Objective: Identify the best-performing region.*/
 SELECT region, state, city,
 	SUM(units_sold) AS units_sold
 FROM adidas_sales_retail
 GROUP BY region,state, city
 ORDER BY units_sold DESC;
 
-/*4.Metode penjualan mana yang paling efektif?
-Tujuan: Mengetahui apakah In-store atau Outlet lebih menguntungkan.*/
+/*4.Which sales method is most effective?
+Objective: To determine whether in-store or outlet sales are more profitable..*/
 
---Metode penjualan mana yang menghasilkan revenue terbesar?
---Which sales method generates the greatest revenue?
 SELECT sales_method,
 	SUM(total_sale) AS bighest_revenue
 FROM adidas_sales_retail
 GROUP BY sales_method
 ORDER BY bighest_revenue DESC;
 
---Metode penjualan mana yang memberikan margin tertinggi?
+--Which sales method provides the highest margin?
 SELECT sales_method,
 	SUM(operating_margin) AS highest_margin
 FROM adidas_sales_retail
 GROUP BY sales_method
 ORDER BY highest_margin DESC;
 
-/*5.Bagaimana tren penjualan dari waktu ke waktu?
-Tujuan: Melihat perkembangan penjualan setiap bulan.*/
+/*5.What is the sales trend over time?
+Purpose: To observe monthly sales developments.*/
 
---Bagaimana tren penjualan tiap bulan?
---What is the sales trend each month?
 SELECT 
     DATE_TRUNC('month', invoice_date) AS monthly,
     SUM(total_sale) AS monthly_sales
@@ -91,7 +71,7 @@ FROM adidas_sales_retail
 GROUP BY monthly
 ORDER BY monthly;
 
---Bulan apa yang memiliki penjualan tertinggi?
+--Which month has the highest sales?
 SELECT 
     DATE_TRUNC('month', invoice_date) AS highest_monthly,
     SUM(total_sale) AS total_sale_monthly
@@ -100,17 +80,16 @@ GROUP BY highest_monthly
 ORDER BY total_sale_monthly DESC
 LIMIT 1;
 
-/*6.Apakah margin keuntungan sudah optimal?
-Tujuan: Menilai efisiensi operasional perusahaan.*/
+/*6. Which product has the highest profit margin?
+Objective: To assess the company's operational efficiency.*/
 
---Produk mana yang memiliki margin keuntungan tertinggi?
 SELECT product, 
 	MAX(operating_margin) as highest_profit_margin
 FROM adidas_sales_retail
 GROUP BY product
 ORDER BY highest_profit_margin;
 
---Apakah margin keuntungan stabil di setiap transaksi?
+--Is the profit margin stable on every transaction?
 SELECT 
     DATE_TRUNC('month', invoice_date) AS month,
     AVG(operating_margin) AS avg_margin
@@ -118,8 +97,6 @@ FROM adidas_sales_retail
 GROUP BY month
 ORDER BY month;
 
-/*Total keuntungan (operating profit) dari setiap produk di setiap lokasi,
-tetapi hanya untuk produk yang harganya di bawah $35.00*/
 /*Total operating profit for each product at each location,
 but only for products priced under $35.00*/
 SELECT 
